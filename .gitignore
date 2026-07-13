@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Local reference materials (do not push)
+demo/
+PhanCong_Nhom.xlsx
+AnPhatDB_final.sql
