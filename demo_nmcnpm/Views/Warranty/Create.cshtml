@@ -1,0 +1,48 @@
+@model demo_nmcnpm.Models.CreateWarrantyViewModel
+@{
+    ViewBag.Title = "Lập Phiếu Bảo Hành";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Lập Phiếu Bảo Hành</h5>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+
+                @using (Html.BeginForm("Create", "Warranty2", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.SerialNumber, "Số Serial sản phẩm", new { @class = "form-label fw-semibold" })
+                        @Html.TextBoxFor(m => m.SerialNumber, new { @class = "form-control", placeholder = "VD: CPU-13400F-001" })
+                        @Html.ValidationMessageFor(m => m.SerialNumber, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.CustomerPhone, "Số điện thoại khách hàng", new { @class = "form-label fw-semibold" })
+                        @Html.TextBoxFor(m => m.CustomerPhone, new { @class = "form-control", placeholder = "VD: 0901234567" })
+                        @Html.ValidationMessageFor(m => m.CustomerPhone, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.IssueDescription, "Mô tả lỗi / vấn đề", new { @class = "form-label fw-semibold" })
+                        @Html.TextAreaFor(m => m.IssueDescription, 4, 0, new { @class = "form-control", placeholder = "Mô tả chi tiết tình trạng sản phẩm..." })
+                        @Html.ValidationMessageFor(m => m.IssueDescription, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Lập Phiếu</button>
+                        <a href="@Url.Action("Index", "Warranty")" class="btn btn-secondary">Quay Lại</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
