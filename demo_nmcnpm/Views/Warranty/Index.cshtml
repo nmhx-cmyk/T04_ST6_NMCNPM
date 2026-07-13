@@ -1,0 +1,72 @@
+@model demo_nmcnpm.Models.WarrantyViewModel
+@{
+    ViewBag.Title = "Tra Cứu Bảo Hành";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-shield-check"></i> Tra Cứu Thời Hạn Bảo Hành</h5>
+            </div>
+            <div class="card-body">
+                @using (Html.BeginForm("Index", "Warranty", FormMethod.Post))
+                {
+                    <div class="input-group mb-3">
+                        <input type="text" name="searchedSerial"
+                               class="form-control form-control-lg"
+                               placeholder="Nhập số Serial (VD: CPU-13400F-001)"
+                               value="@Model?.SerialNumber" autofocus />
+                        <button class="btn btn-primary" type="submit">Tra Cứu</button>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+
+                @if (Model != null && Model.IsFound)
+                {
+                    <div class="card mt-3 border-@(Model.Status == "Còn bảo hành" ? "success" : "danger")">
+                        <div class="card-header bg-@(Model.Status == "Còn bảo hành" ? "success" : "danger") text-white">
+                            <strong>Kết quả tra cứu</strong>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <td class="fw-semibold" style="width:180px">Số Serial:</td>
+                                    <td>@Model.SerialNumber</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Sản phẩm:</td>
+                                    <td>@Model.ProductName</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Ngày nhập kho:</td>
+                                    <td>@Model.ImportDate.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Hết hạn bảo hành:</td>
+                                    <td>@Model.ExpirationDate.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Trạng thái:</td>
+                                    <td>
+                                        <span class="badge bg-@(Model.Status == "Còn bảo hành" ? "success" : "danger") fs-6">
+                                            @Model.Status
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="mt-4">
+            @Html.Partial("_WarrantyManagementButtons")
+        </div>
+    </div>
+</div>
