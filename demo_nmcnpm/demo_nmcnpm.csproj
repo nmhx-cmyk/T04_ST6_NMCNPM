@@ -120,10 +120,22 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Controllers\PurchaseHistoryController.cs" />
+    <Compile Include="Controllers\Warranty2Controller.cs" />
+    <Compile Include="Controllers\WarrantyController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\AccountViewModels.cs" />
+    <Compile Include="Models\CreateWarrantyViewModel.cs" />
+    <Compile Include="Models\PurchaseHistoryViewModel.cs" />
+    <Compile Include="Models\WarrantyTicket.cs" />
+    <Compile Include="Models\WarrantyTicketViewModel.cs" />
+    <Compile Include="Models\WarrantyViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repositories\PurchaseHistoryRepository.cs" />
+    <Compile Include="Repositories\WarrantyRepository.cs" />
+    <Compile Include="Repositories\WarrantyRepository2.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Global.asax" />
@@ -135,8 +147,14 @@
     <Content Include="Web.Release.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
+    <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Web.config" />
     <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Views\Warranty\Index.cshtml" />
+    <Content Include="Views\Warranty\Create.cshtml" />
+    <Content Include="Views\Warranty\List.cshtml" />
+    <Content Include="Views\Warranty\_WarrantyManagementButtons.cshtml" />
+    <Content Include="Views\PurchaseHistory\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
