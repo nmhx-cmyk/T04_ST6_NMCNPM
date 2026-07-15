@@ -16,7 +16,7 @@
                         <input type="text" name="customerPhone"
                                class="form-control form-control-lg"
                                placeholder="Nhập số điện thoại khách hàng (VD: 0901234567)"
-                               value="@Model?.CustomerPhone" autofocus />
+                               value="@(Model != null ? Model.CustomerPhone : "")" autofocus />
                         <button class="btn btn-info text-white" type="submit">Tra Cứu</button>
                     </div>
                 }

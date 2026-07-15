@@ -16,7 +16,7 @@
                         <input type="text" name="searchedSerial"
                                class="form-control form-control-lg"
                                placeholder="Nhập số Serial (VD: CPU-13400F-001)"
-                               value="@Model?.SerialNumber" autofocus />
+                               value="@(Model != null ? Model.SerialNumber : "")" autofocus />
                         <button class="btn btn-primary" type="submit">Tra Cứu</button>
                     </div>
                 }
