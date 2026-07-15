@@ -41,9 +41,9 @@
                         @foreach (var ticket in Model)
                         {
                             string badgeClass = "secondary";
-                            if (ticket.TicketStatus == "Đang xử lý") badgeClass = "warning text-dark";
-                            else if (ticket.TicketStatus == "Hoàn thành" || ticket.TicketStatus == "Đã trả máy" || ticket.TicketStatus == "Trả máy") badgeClass = "success";
-                            else if (ticket.TicketStatus == "Không sửa được") badgeClass = "danger";
+                            if (ticket.TicketStatus == "Đang xử lý") { badgeClass = "warning text-dark"; }
+                            else if (ticket.TicketStatus == "Hoàn thành" || ticket.TicketStatus == "Đã trả máy" || ticket.TicketStatus == "Trả máy") { badgeClass = "success"; }
+                            else if (ticket.TicketStatus == "Không sửa được") { badgeClass = "danger"; }
 
                             <tr>
                                 <td>@ticket.TicketId</td>
