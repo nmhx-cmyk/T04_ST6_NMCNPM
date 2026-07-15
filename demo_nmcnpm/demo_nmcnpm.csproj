@@ -159,6 +159,9 @@
     <Content Include="Views\Warranty\_WarrantyManagementButtons.cshtml" />
     <Content Include="Views\PurchaseHistory\Index.cshtml" />
     <Content Include="Views\Sales\Create.cshtml" />
+    <Content Include="Views\Sales\Details.cshtml" />
+    <Content Include="Views\Sales\Print.cshtml" />
+    <Content Include="Views\Sales\_Invoice.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
