@@ -1,0 +1,129 @@
+﻿@{
+    Layout = null;
+    var user = Session["UserSession"] as demo_nmcnpm.Models.UserSession;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Quản Lý Kho - An Phát PC</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .main-content {
+            margin-top: 25px;
+        }
+
+        .card {
+            transition: all 0.3s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            }
+
+        .nav-link {
+            font-weight: 500;
+            padding: 8px 16px !important;
+        }
+
+            .nav-link.active {
+                font-weight: 600;
+                color: #007bff !important;
+                border-bottom: 3px solid #007bff;
+            }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">AN PHÁT COMPUTER</a>
+
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a href="/InventoryDashboard/Home" class="nav-link active">📦 Quản Lý Kho</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Sales/Create" class="nav-link">🛒 Bán Hàng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Warranty/Index" class="nav-link">🛡️ Bảo Hành</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/PurchaseHistory/Index" class="nav-link">📊 Lịch Sử Bán</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Phần bên phải được sửa khoảng cách -->
+            <div class="user-section">
+                <span class="text-white">Xin chào, <strong>@(user != null ? user.FullName : "Quản trị viên")</strong></span>
+                <a href="/Account/Logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h4 class="mb-0">📦 QUẢN LÝ KHO</h4>
+                    </div>
+                    <div class="card-body pt-4">
+                        <p class="text-muted mb-4">Chọn chức năng bạn muốn thực hiện:</p>
+
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-body text-center d-flex flex-column">
+                                        <h5 class="card-title text-primary mb-3">1. Danh mục linh kiện</h5>
+                                        <p class="card-text text-muted flex-grow-1">Quản lý thông tin sản phẩm, phân loại, giá niêm yết</p>
+                                        <a href="/Product/Index" class="btn btn-primary mt-auto">Vào Danh mục</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card h-100 border-success">
+                                    <div class="card-body text-center d-flex flex-column">
+                                        <h5 class="card-title text-success mb-3">2. Quét Serial Nhập kho</h5>
+                                        <p class="card-text text-muted flex-grow-1">Nhập linh kiện mới vào kho bằng mã Serial</p>
+                                        <a href="/Inventory/Index" class="btn btn-success mt-auto">Quét Nhập Kho</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card h-100 border-danger">
+                                    <div class="card-body text-center d-flex flex-column">
+                                        <h5 class="card-title text-danger mb-3">3. Quét Serial Xuất kho</h5>
+                                        <p class="card-text text-muted flex-grow-1">Xuất linh kiện khi bán hàng hoặc bảo hành</p>
+                                        <a href="/Inventory/Export" class="btn btn-danger mt-auto">Quét Xuất Kho</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

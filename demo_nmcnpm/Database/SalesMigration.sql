@@ -16,3 +16,5 @@ BEGIN
     );
 END;
 GO
+
+SELECT * FROM sys.tables WHERE name = 'tblInvoiceProductItem'

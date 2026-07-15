@@ -1,72 +1,95 @@
 @model demo_nmcnpm.Models.WarrantyViewModel
 @{
-    ViewBag.Title = "Tra Cứu Bảo Hành";
+    Layout = null;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-shield-check"></i> Tra Cứu Thời Hạn Bảo Hành</h5>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Tra Cứu Bảo Hành - An Phát PC</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body { background-color: #f8f9fa; }
+        .nav-link { font-weight: 500; padding: 8px 16px !important; }
+        .nav-link.active { 
+            font-weight: 600; 
+            color: #007bff !important; 
+            border-bottom: 3px solid #007bff;
+        }
+        .user-section { display: flex; align-items: center; gap: 15px; }
+    </style>
+</head>
+<body>
+    <!-- Navbar giống hệt Quản Lý Kho -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">AN PHÁT COMPUTER</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a href="/InventoryDashboard/Home" class="nav-link">📦 Quản Lý Kho</a></li>
+                    <li class="nav-item"><a href="/Sales/Create" class="nav-link">🛒 Bán Hàng</a></li>
+                    <li class="nav-item"><a href="/Warranty/Index" class="nav-link active">🛡️ Bảo Hành</a></li>
+                    <li class="nav-item"><a href="/PurchaseHistory/Index" class="nav-link">📊 Lịch Sử Bán</a></li>
+                </ul>
             </div>
-            <div class="card-body">
-                @using (Html.BeginForm("Index", "Warranty", FormMethod.Post))
-                {
-                    <div class="input-group mb-3">
-                        <input type="text" name="searchedSerial"
-                               class="form-control form-control-lg"
-                               placeholder="Nhập số Serial (VD: CPU-13400F-001)"
-                               value="@(Model != null ? Model.SerialNumber : "")" autofocus />
-                        <button class="btn btn-primary" type="submit">Tra Cứu</button>
-                    </div>
-                }
-
-                @if (!string.IsNullOrEmpty(ViewBag.Error as string))
-                {
-                    <div class="alert alert-danger">@ViewBag.Error</div>
-                }
-
-                @if (Model != null && Model.IsFound)
-                {
-                    <div class="card mt-3 border-@(Model.Status == "Còn bảo hành" ? "success" : "danger")">
-                        <div class="card-header bg-@(Model.Status == "Còn bảo hành" ? "success" : "danger") text-white">
-                            <strong>Kết quả tra cứu</strong>
-                        </div>
-                        <div class="card-body">
-                            <table class="table table-borderless mb-0">
-                                <tr>
-                                    <td class="fw-semibold" style="width:180px">Số Serial:</td>
-                                    <td>@Model.SerialNumber</td>
-                                </tr>
-                                <tr>
-                                    <td class="fw-semibold">Sản phẩm:</td>
-                                    <td>@Model.ProductName</td>
-                                </tr>
-                                <tr>
-                                    <td class="fw-semibold">Ngày nhập kho:</td>
-                                    <td>@Model.ImportDate.ToString("dd/MM/yyyy")</td>
-                                </tr>
-                                <tr>
-                                    <td class="fw-semibold">Hết hạn bảo hành:</td>
-                                    <td>@Model.ExpirationDate.ToString("dd/MM/yyyy")</td>
-                                </tr>
-                                <tr>
-                                    <td class="fw-semibold">Trạng thái:</td>
-                                    <td>
-                                        <span class="badge bg-@(Model.Status == "Còn bảo hành" ? "success" : "danger") fs-6">
-                                            @Model.Status
-                                        </span>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-                }
+            <div class="user-section">
+                <span class="text-white">Xin chào, <strong>@(Session["UserSession"] != null ? ((demo_nmcnpm.Models.UserSession)Session["UserSession"]).FullName : "Quản trị viên")</strong></span>
+                <a href="/Account/Logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
             </div>
         </div>
+    </nav>
 
-        <div class="mt-4">
-            @Html.Partial("_WarrantyManagementButtons")
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">🔍 Tra Cứu Thời Hạn Bảo Hành</h5>
+                    </div>
+                    <div class="card-body">
+                        @using (Html.BeginForm("Index", "Warranty", FormMethod.Post))
+                        {
+                            <div class="input-group mb-3">
+                                <input type="text" name="searchedSerial" class="form-control form-control-lg"
+                                       placeholder="Nhập số Serial (VD: CPU-13400F-001)"
+                                       value="@(Model != null ? Model.SerialNumber : "")" autofocus />
+                                <button class="btn btn-primary" type="submit">Tra Cứu</button>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+                        {
+                            <div class="alert alert-danger">@ViewBag.Error</div>
+                        }
+
+                        @if (Model != null && Model.IsFound)
+                        {
+                            <div class="card mt-3 border-@(Model.Status == "Còn bảo hành" ? "success" : "danger")">
+                                <div class="card-header bg-@(Model.Status == "Còn bảo hành" ? "success" : "danger") text-white">
+                                    <strong>Kết quả tra cứu</strong>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-borderless mb-0">
+                                        <tr><td class="fw-semibold" style="width:180px">Số Serial:</td><td>@Model.SerialNumber</td></tr>
+                                        <tr><td class="fw-semibold">Sản phẩm:</td><td>@Model.ProductName</td></tr>
+                                        <tr><td class="fw-semibold">Ngày nhập kho:</td><td>@Model.ImportDate.ToString("dd/MM/yyyy")</td></tr>
+                                        <tr><td class="fw-semibold">Hết hạn bảo hành:</td><td>@Model.ExpirationDate.ToString("dd/MM/yyyy")</td></tr>
+                                        <tr><td class="fw-semibold">Trạng thái:</td>
+                                            <td><span class="badge bg-@(Model.Status == "Còn bảo hành" ? "success" : "danger") fs-6">@Model.Status</span></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    @Html.Partial("_WarrantyManagementButtons")
+                </div>
+            </div>
         </div>
     </div>
-</div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+﻿@{
+    Layout = null;
+    var user = Session["UserSession"] as demo_nmcnpm.Models.UserSession;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Quét Serial Xuất Kho - An Phát PC</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">AN PHÁT COMPUTER</a>
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3">Xin chào, <strong>@(user != null ? user.FullName : "Quản trị viên")</strong></span>
+                <a href="/Account/Logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card shadow border-danger">
+                    <div class="card-header bg-danger text-white text-center py-3">
+                        <h4 class="mb-0">📤 QUÉT MÃ SERIAL XUẤT KHO</h4>
+                    </div>
+                    <div class="card-body p-4">
+
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show">
+                                @TempData["SuccessMessage"]
+                            </div>
+                        }
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show">
+                                @TempData["ErrorMessage"]
+                            </div>
+                        }
+
+                        @using (Html.BeginForm("Export", "Inventory", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">Mã Serial / Barcode cần xuất kho</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">🔍</span>
+                                    </div>
+                                    <input type="text" name="serialNumber" class="form-control form-control-lg"
+                                           placeholder="Quét mã Serial vào đây..." required autofocus />
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-danger btn-block btn-lg font-weight-bold">XÁC NHẬN XUẤT KHO</button>
+                        }
+                    </div>
+
+                    <div class="card-footer bg-white text-center py-3">
+                        <a href="/InventoryDashboard/Home" class="btn btn-secondary">
+                            ← Quay lại Quản Lý Kho
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

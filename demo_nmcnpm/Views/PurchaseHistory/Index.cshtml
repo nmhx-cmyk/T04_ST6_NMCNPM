@@ -1,94 +1,158 @@
 @model demo_nmcnpm.Models.PurchaseHistoryViewModel
 @{
     ViewBag.Title = "Lịch Sử Mua Hàng";
+    Layout = null;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-10">
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-info text-white">
-                <h5 class="mb-0">Tra Cứu Lịch Sử Mua Hàng</h5>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Lịch Sử Mua Hàng - An Phát PC</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            padding: 8px 16px !important;
+        }
+
+            .nav-link.active {
+                font-weight: 600;
+                color: #007bff !important;
+                border-bottom: 3px solid #007bff;
+            }
+
+        .user-section {
+            display: flex;
+            align-items-center: center;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar đầy đủ giống các trang khác -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">AN PHÁT COMPUTER</a>
+
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a href="/InventoryDashboard/Home" class="nav-link">📦 Quản Lý Kho</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Sales/Create" class="nav-link">🛒 Bán Hàng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Warranty/Index" class="nav-link">🛡️ Bảo Hành</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/PurchaseHistory/Index" class="nav-link active">📋 Lịch Sử Bán</a>
+                    </li>
+                </ul>
             </div>
-            <div class="card-body">
-                @using (Html.BeginForm("Index", "PurchaseHistory", FormMethod.Post))
-                {
-                    <div class="input-group">
-                        <input type="text" name="customerPhone"
-                               class="form-control form-control-lg"
-                               placeholder="Nhập số điện thoại khách hàng (VD: 0901234567)"
-                               value="@(Model != null ? Model.CustomerPhone : "")" autofocus />
-                        <button class="btn btn-info text-white" type="submit">Tra Cứu</button>
+
+            <div class="user-section">
+                <span class="text-white">Xin chào, <strong>@(Session["UserSession"] != null ? ((demo_nmcnpm.Models.UserSession)Session["UserSession"]).FullName : "Quản trị viên")</strong></span>
+                <a href="/Account/Logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Tra Cứu Lịch Sử Mua Hàng</h5>
                     </div>
+                    <div class="card-body">
+                        @using (Html.BeginForm("Index", "PurchaseHistory", FormMethod.Post))
+                        {
+                            <div class="input-group">
+                                <input type="text" name="customerPhone"
+                                       class="form-control form-control-lg"
+                                       placeholder="Nhập số điện thoại khách hàng (VD: 0901234567)"
+                                       value="@(Model != null ? Model.CustomerPhone : "")" autofocus />
+                                <button class="btn btn-info text-white" type="submit">Tra Cứu</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+                {
+                    <div class="alert alert-warning">@ViewBag.Error</div>
+                }
+
+                @if (Model != null && Model.IsFound)
+                {
+                    <div class="alert alert-success">
+                        <strong>Khách hàng:</strong> @Model.CustomerName
+                        &nbsp;|&nbsp;
+                        <strong>SĐT:</strong> @Model.CustomerPhone
+                        &nbsp;|&nbsp;
+                        <strong>Tổng số đơn hàng:</strong> @Model.Invoices.Count
+                    </div>
+
+                    foreach (var invoice in Model.Invoices)
+                    {
+                        <div class="card shadow-sm mb-3">
+                            <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                                <span>
+                                    <strong>Hóa đơn #@invoice.InvoiceId</strong>
+                                    &nbsp;&mdash;&nbsp;
+                                    @invoice.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                </span>
+                                <span>
+                                    @if (invoice.DiscountAmount > 0)
+                                    {
+                                        <span class="text-muted text-decoration-line-through me-2">
+                                            @invoice.TotalAmount.ToString("N0") đ
+                                        </span>
+                                        <span class="badge bg-success">Giảm @invoice.DiscountAmount.ToString("N0") đ</span>
+                                        <strong class="ms-2 text-danger">@invoice.NetAmount.ToString("N0") đ</strong>
+                                    }
+                                    else
+                                    {
+                                        <strong class="text-danger">@invoice.TotalAmount.ToString("N0") đ</strong>
+                                    }
+                                </span>
+                            </div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-bordered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Sản phẩm</th>
+                                            <th>Danh mục</th>
+                                            <th class="text-center">SL</th>
+                                            <th class="text-end">Đơn giá</th>
+                                            <th class="text-end">Thành tiền</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var detail in invoice.Details)
+                                        {
+                                            <tr>
+                                                <td>@detail.ProductName</td>
+                                                <td><span class="badge bg-secondary">@detail.Category</span></td>
+                                                <td class="text-center">@detail.Quantity</td>
+                                                <td class="text-end">@detail.UnitPrice.ToString("N0") đ</td>
+                                                <td class="text-end fw-semibold">@detail.LineTotal.ToString("N0") đ</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
                 }
             </div>
         </div>
-
-        @if (!string.IsNullOrEmpty(ViewBag.Error as string))
-        {
-            <div class="alert alert-warning">@ViewBag.Error</div>
-        }
-
-        @if (Model != null && Model.IsFound)
-        {
-            <div class="alert alert-success">
-                <strong>Khách hàng:</strong> @Model.CustomerName
-                &nbsp;|&nbsp;
-                <strong>SĐT:</strong> @Model.CustomerPhone
-                &nbsp;|&nbsp;
-                <strong>Tổng số đơn hàng:</strong> @Model.Invoices.Count
-            </div>
-
-            foreach (var invoice in Model.Invoices)
-            {
-                <div class="card shadow-sm mb-3">
-                    <div class="card-header d-flex justify-content-between align-items-center bg-light">
-                        <span>
-                            <strong>Hóa đơn #@invoice.InvoiceId</strong>
-                            &nbsp;&mdash;&nbsp;
-                            @invoice.CreatedAt.ToString("dd/MM/yyyy HH:mm")
-                        </span>
-                        <span>
-                            @if (invoice.DiscountAmount > 0)
-                            {
-                                <span class="text-muted text-decoration-line-through me-2">
-                                    @invoice.TotalAmount.ToString("N0") đ
-                                </span>
-                                <span class="badge bg-success">Giảm @invoice.DiscountAmount.ToString("N0") đ</span>
-                                <strong class="ms-2 text-danger">@invoice.NetAmount.ToString("N0") đ</strong>
-                            }
-                            else
-                            {
-                                <strong class="text-danger">@invoice.TotalAmount.ToString("N0") đ</strong>
-                            }
-                        </span>
-                    </div>
-                    <div class="card-body p-0">
-                        <table class="table table-sm table-bordered mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Sản phẩm</th>
-                                    <th>Danh mục</th>
-                                    <th class="text-center">SL</th>
-                                    <th class="text-end">Đơn giá</th>
-                                    <th class="text-end">Thành tiền</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var detail in invoice.Details)
-                                {
-                                    <tr>
-                                        <td>@detail.ProductName</td>
-                                        <td><span class="badge bg-secondary">@detail.Category</span></td>
-                                        <td class="text-center">@detail.Quantity</td>
-                                        <td class="text-end">@detail.UnitPrice.ToString("N0") đ</td>
-                                        <td class="text-end fw-semibold">@detail.LineTotal.ToString("N0") đ</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            }
-        }
     </div>
-</div>
+</body>
+</html>
