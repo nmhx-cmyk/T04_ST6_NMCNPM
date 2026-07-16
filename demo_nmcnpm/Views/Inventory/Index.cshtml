@@ -1,0 +1,97 @@
+﻿@model demo_nmcnpm.Models.ProductItem
+
+@{
+    Layout = null;
+    var user = Session["UserSession"] as demo_nmcnpm.Models.UserSession;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Quét Serial Nhập Kho - An Phát PC</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">AN PHÁT COMPUTER</a>
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3">Xin chào, <strong>@(user != null ? user.FullName : "Quản trị viên")</strong></span>
+                <a href="/Account/Logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card shadow border-primary">
+                    <div class="card-header bg-primary text-white text-center py-3">
+                        <h4 class="mb-0">📦 QUÉT MÃ SERIAL NHẬP KHO</h4>
+                    </div>
+                    <div class="card-body p-4">
+
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show">
+                                @TempData["SuccessMessage"]
+                            </div>
+                        }
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show">
+                                @TempData["ErrorMessage"]
+                            </div>
+                        }
+
+                        @using (Html.BeginForm("AddSerial", "Inventory", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">1. Chọn linh kiện</label>
+                                @Html.DropDownListFor(m => m.ProductId,
+                                    ViewBag.ProductList as SelectList,
+                                    "-- Chọn linh kiện từ danh mục --",
+                                    new { @class = "form-control form-control-lg" })
+                                @Html.ValidationMessageFor(m => m.ProductId, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold">2. Mã Serial / Barcode</label>
+                                @Html.TextBoxFor(m => m.SerialNumber,
+                                    new
+                                         {
+                                             @class = "form-control form-control-lg",
+                                          placeholder = "Quét hoặc nhập mã Serial vào đây...",
+                                          autofocus = true
+                                         })
+                                @Html.ValidationMessageFor(m => m.SerialNumber, "", new { @class = "text-danger" })
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block btn-lg font-weight-bold">XÁC NHẬN NHẬP KHO</button>
+                        }
+                    </div>
+
+                    <div class="card-footer bg-white text-center py-3">
+                        <a href="/InventoryDashboard/Home" class="btn btn-secondary">
+                            ← Quay lại Quản Lý Kho
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+@model demo_nmcnpm.Models.InvoicePrintViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Hóa đơn #@Model.InvoiceId</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body { background:#eee; }
+        .invoice-page { max-width:900px; margin:24px auto; padding:32px; background:white; }
+        @@media print { body { background:white; } .invoice-page { max-width:none; margin:0; padding:0; } .no-print { display:none !important; } }
+    </style>
+</head>
+<body>
+    <div class="invoice-page">
+        <div class="text-end mb-3 no-print"><button class="btn btn-primary" onclick="window.print()">In hóa đơn</button></div>
+        @Html.Partial("_Invoice", Model)
+    </div>
+</body>
+</html>

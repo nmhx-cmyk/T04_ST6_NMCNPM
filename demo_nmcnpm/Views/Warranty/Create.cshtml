@@ -1,48 +1,85 @@
 @model demo_nmcnpm.Models.CreateWarrantyViewModel
 @{
     ViewBag.Title = "Lập Phiếu Bảo Hành";
+    Layout = null;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-7">
-        <div class="card shadow-sm">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0">Lập Phiếu Bảo Hành</h5>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Lập Phiếu Bảo Hành - An Phát PC</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar đơn giản -->
+    <nav class="navbar navbar-dark bg-dark shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">AN PHÁT COMPUTER</a>
+
+            <div class="user-section ml-auto">
+                <span class="text-white">Xin chào, <strong>@(Session["UserSession"] != null ? ((demo_nmcnpm.Models.UserSession)Session["UserSession"]).FullName : "Quản trị viên")</strong></span>
+                <a href="/Account/Logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
             </div>
-            <div class="card-body">
-                @if (!string.IsNullOrEmpty(ViewBag.Error as string))
-                {
-                    <div class="alert alert-danger">@ViewBag.Error</div>
-                }
+        </div>
+    </nav>
 
-                @using (Html.BeginForm("Create", "Warranty2", FormMethod.Post))
-                {
-                    @Html.AntiForgeryToken()
-
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.SerialNumber, "Số Serial sản phẩm", new { @class = "form-label fw-semibold" })
-                        @Html.TextBoxFor(m => m.SerialNumber, new { @class = "form-control", placeholder = "VD: CPU-13400F-001" })
-                        @Html.ValidationMessageFor(m => m.SerialNumber, "", new { @class = "text-danger" })
+    <!-- Nội dung cũ giữ nguyên -->
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Lập Phiếu Bảo Hành</h5>
                     </div>
+                    <div class="card-body">
+                        @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+                        {
+                            <div class="alert alert-danger">@ViewBag.Error</div>
+                        }
 
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.CustomerPhone, "Số điện thoại khách hàng", new { @class = "form-label fw-semibold" })
-                        @Html.TextBoxFor(m => m.CustomerPhone, new { @class = "form-control", placeholder = "VD: 0901234567" })
-                        @Html.ValidationMessageFor(m => m.CustomerPhone, "", new { @class = "text-danger" })
-                    </div>
+                        @using (Html.BeginForm("Create", "Warranty2", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
 
-                    <div class="mb-3">
-                        @Html.LabelFor(m => m.IssueDescription, "Mô tả lỗi / vấn đề", new { @class = "form-label fw-semibold" })
-                        @Html.TextAreaFor(m => m.IssueDescription, 4, 0, new { @class = "form-control", placeholder = "Mô tả chi tiết tình trạng sản phẩm..." })
-                        @Html.ValidationMessageFor(m => m.IssueDescription, "", new { @class = "text-danger" })
-                    </div>
+                            <div class="mb-3">
+                                @Html.LabelFor(m => m.SerialNumber, "Số Serial sản phẩm", new { @class = "form-label fw-semibold" })
+                                @Html.TextBoxFor(m => m.SerialNumber, new { @class = "form-control", placeholder = "VD: CPU-13400F-001" })
+                                @Html.ValidationMessageFor(m => m.SerialNumber, "", new { @class = "text-danger" })
+                            </div>
 
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success">Lập Phiếu</button>
-                        <a href="@Url.Action("Index", "Warranty")" class="btn btn-secondary">Quay Lại</a>
+                            <div class="mb-3">
+                                @Html.LabelFor(m => m.CustomerPhone, "Số điện thoại khách hàng", new { @class = "form-label fw-semibold" })
+                                @Html.TextBoxFor(m => m.CustomerPhone, new { @class = "form-control", placeholder = "VD: 0901234567" })
+                                @Html.ValidationMessageFor(m => m.CustomerPhone, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="mb-3">
+                                @Html.LabelFor(m => m.IssueDescription, "Mô tả lỗi / vấn đề", new { @class = "form-label fw-semibold" })
+                                @Html.TextAreaFor(m => m.IssueDescription, 4, 0, new { @class = "form-control", placeholder = "Mô tả chi tiết tình trạng sản phẩm..." })
+                                @Html.ValidationMessageFor(m => m.IssueDescription, "", new { @class = "text-danger" })
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success">Lập Phiếu</button>
+                                <a href="@Url.Action("Index", "Warranty")" class="btn btn-secondary">Quay Lại</a>
+                            </div>
+                        }
                     </div>
-                }
+                </div>
             </div>
         </div>
     </div>
-</div>
+</body>
+</html>

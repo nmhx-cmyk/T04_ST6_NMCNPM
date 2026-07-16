@@ -1,0 +1,30 @@
+@model demo_nmcnpm.Models.InvoicePrintViewModel
+<div class="card border-0">
+    <div class="card-body p-0">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">AN PHÁT COMPUTER</h2>
+            <h4>HÓA ĐƠN BÁN HÀNG</h4>
+            <div>Số: @Model.InvoiceId &mdash; Ngày: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-6"><strong>Khách hàng:</strong> @Model.CustomerName<br/><strong>Điện thoại:</strong> @Model.CustomerPhone<br/><strong>Địa chỉ:</strong> @(string.IsNullOrWhiteSpace(Model.CustomerAddress) ? "—" : Model.CustomerAddress)</div>
+            <div class="col-6 text-end"><strong>Nhân viên:</strong> @Model.SellerName</div>
+        </div>
+        <table class="table table-bordered align-middle">
+            <thead class="table-light"><tr><th style="width:50px">STT</th><th>Linh kiện</th><th>Serial</th><th class="text-end">Đơn giá</th></tr></thead>
+            <tbody>
+            @for (int i = 0; i < Model.Lines.Count; i++)
+            {
+                <tr><td>@(i + 1)</td><td>@Model.Lines[i].ProductName <small class="text-muted">(@Model.Lines[i].Category)</small></td><td>@Model.Lines[i].SerialNumber</td><td class="text-end">@Model.Lines[i].UnitPrice.ToString("N0") đ</td></tr>
+            }
+            </tbody>
+        </table>
+        <div class="row justify-content-end"><div class="col-md-5">
+            <div class="d-flex justify-content-between"><span>Tổng tiền:</span><strong>@Model.TotalAmount.ToString("N0") đ</strong></div>
+            <div class="d-flex justify-content-between"><span>Giảm giá:</span><span>@Model.DiscountAmount.ToString("N0") đ</span></div>
+            <hr/>
+            <div class="d-flex justify-content-between fs-5"><strong>Thanh toán:</strong><strong>@Model.NetAmount.ToString("N0") đ</strong></div>
+        </div></div>
+        <div class="row text-center mt-5"><div class="col-6"><strong>Khách hàng</strong><br/><small>(Ký và ghi rõ họ tên)</small></div><div class="col-6"><strong>Nhân viên bán hàng</strong><br/><small>(Ký và ghi rõ họ tên)</small></div></div>
+    </div>
+</div>

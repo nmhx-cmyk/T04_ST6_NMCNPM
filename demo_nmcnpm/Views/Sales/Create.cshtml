@@ -1,0 +1,172 @@
+@model demo_nmcnpm.Models.CreateInvoiceViewModel
+@{
+    Layout = null;   // ← Dòng này rất quan trọng
+    ViewBag.Title = "Lập hóa đơn bán hàng";
+    var selected = Model.ProductItemIds ?? new List<int>();
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Lập hóa đơn bán hàng - An Phát PC</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .nav-link {
+            font-weight: 500;
+        }
+
+            .nav-link.active {
+                font-weight: 600;
+                color: #007bff !important;
+                border-bottom: 3px solid #007bff;
+            }
+    </style>
+</head>
+<body>
+    <!-- Navbar mới (đồng bộ) -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">AN PHÁT COMPUTER</a>
+
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item">
+                        <a href="/InventoryDashboard/Home" class="nav-link">📦 Quản Lý Kho</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Sales/Create" class="nav-link active">🛒 Bán Hàng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/Warranty/Index" class="nav-link">🛡️ Bảo Hành</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/PurchaseHistory/Index" class="nav-link">📊 Lịch Sử Bán</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3">Xin chào, <strong>@(Session["UserSession"] != null ? ((demo_nmcnpm.Models.UserSession)Session["UserSession"]).FullName : "Quản trị viên")</strong></span>
+                <a href="/Account/Logout" class="btn btn-outline-light btn-sm">Đăng xuất</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-1">Lập hóa đơn bán hàng</h2>
+                <div class="text-muted">Chọn từng serial để tạo combo build PC</div>
+            </div>
+        </div>
+
+        @using (Html.BeginForm("Create", "Sales", FormMethod.Post, new { id = "invoiceForm" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(false, "", new { @class = "alert alert-danger" })
+
+            <!-- Phần nội dung chính giữ nguyên -->
+            <div class="card mb-4">
+                <div class="card-header fw-bold">Thông tin khách hàng</div>
+                <div class="card-body row g-3">
+                    <div class="col-md-4">
+                        @Html.LabelFor(m => m.CustomerPhone, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.CustomerPhone, new { @class = "form-control", maxlength = "20" })
+                        @Html.ValidationMessageFor(m => m.CustomerPhone, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-4">
+                        @Html.LabelFor(m => m.CustomerName, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.CustomerName, new { @class = "form-control", maxlength = "100" })
+                        @Html.ValidationMessageFor(m => m.CustomerName, "", new { @class = "text-danger" })
+                    </div>
+                    <div class="col-md-4">
+                        @Html.LabelFor(m => m.CustomerAddress, new { @class = "form-label" })
+                        @Html.TextBoxFor(m => m.CustomerAddress, new { @class = "form-control", maxlength = "255" })
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <strong>Linh kiện còn trong kho</strong>
+                            <input id="productSearch" class="form-control form-control-sm" style="max-width:280px" placeholder="Tìm tên, loại hoặc serial..." />
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="productTable">
+                                <thead><tr><th></th><th>Loại</th><th>Sản phẩm</th><th>Serial</th><th class="text-end">Giá</th></tr></thead>
+                                <tbody>
+                                    @foreach (var item in Model.AvailableItems)
+                                    {
+                                        <tr>
+                                            <td><input class="form-check-input item-check" type="checkbox" name="ProductItemIds" value="@item.ProductItemId" data-name="@item.ProductName" data-serial="@item.SerialNumber" data-price="@item.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" @(selected.Contains(item.ProductItemId) ? "checked" : "") /></td>
+                                            <td><span class="badge bg-secondary">@item.Category</span></td>
+                                            <td>@item.ProductName</td>
+                                            <td><code>@item.SerialNumber</code></td>
+                                            <td class="text-end">@item.UnitPrice.ToString("N0") đ</td>
+                                        </tr>
+                                    }
+                                    @if (!Model.AvailableItems.Any())
+                                    {
+                                        <tr><td colspan="5" class="text-center text-muted py-4">Kho không còn linh kiện.</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card sticky-top" style="top:90px">
+                        <div class="card-header fw-bold">Combo đã chọn</div>
+                        <div class="card-body">
+                            <div id="selectedItems" class="small mb-3 text-muted">Chưa chọn linh kiện</div>
+                            <hr />
+                            <div class="d-flex justify-content-between mb-3"><span>Tạm tính</span><strong id="subtotal">0 đ</strong></div>
+                            <label class="form-label" for="DiscountAmount">Giảm giá</label>
+                            @Html.TextBoxFor(m => m.DiscountAmount, new { @class = "form-control text-end", type = "number", min = "0", step = "1000" })
+                            @Html.ValidationMessageFor(m => m.DiscountAmount, "", new { @class = "text-danger" })
+                            <hr />
+                            <div class="d-flex justify-content-between fs-5 text-primary"><strong>Thanh toán</strong><strong id="netAmount">0 đ</strong></div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-primary w-100" @(Model.AvailableItems.Any() ? "" : "disabled")>Lưu và xem hóa đơn</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Script giữ nguyên -->
+    <script>
+    (function () {
+        const checks = Array.from(document.querySelectorAll('.item-check'));
+        const discount = document.getElementById('DiscountAmount');
+        const money = value => new Intl.NumberFormat('vi-VN').format(Math.max(0, value)) + ' đ';
+        function updateTotal() {
+            const chosen = checks.filter(x => x.checked);
+            const total = chosen.reduce((sum, x) => sum + Number(x.dataset.price), 0);
+            const discountValue = Number(discount.value) || 0;
+            document.getElementById('subtotal').textContent = money(total);
+            document.getElementById('netAmount').textContent = money(total - discountValue);
+            document.getElementById('selectedItems').innerHTML = chosen.length
+                ? chosen.map(x => '<div class="border-bottom py-2"><div>' + x.dataset.name + '</div><code>' + x.dataset.serial + '</code><span class="float-end">' + money(Number(x.dataset.price)) + '</span></div>').join('')
+                : 'Chưa chọn linh kiện';
+        }
+        checks.forEach(x => x.addEventListener('change', updateTotal));
+        discount.addEventListener('input', updateTotal);
+        document.getElementById('productSearch').addEventListener('input', function () {
+            const keyword = this.value.toLowerCase();
+            document.querySelectorAll('#productTable tbody tr').forEach(row => row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none');
+        });
+        updateTotal();
+    })();
+    </script>
+</body>
+</html>
