@@ -73,6 +73,7 @@
                     <div class="card-body">
                         @using (Html.BeginForm("Index", "PurchaseHistory", FormMethod.Post))
                         {
+                            @Html.AntiForgeryToken()
                             <div class="input-group">
                                 <input type="text" name="customerPhone"
                                        class="form-control form-control-lg"
@@ -129,6 +130,7 @@
                                         <tr>
                                             <th>Sản phẩm</th>
                                             <th>Danh mục</th>
+                                            <th>Serial</th>
                                             <th class="text-center">SL</th>
                                             <th class="text-end">Đơn giá</th>
                                             <th class="text-end">Thành tiền</th>
@@ -140,6 +142,7 @@
                                             <tr>
                                                 <td>@detail.ProductName</td>
                                                 <td><span class="badge bg-secondary">@detail.Category</span></td>
+                                                <td><code>@detail.SerialNumber</code></td>
                                                 <td class="text-center">@detail.Quantity</td>
                                                 <td class="text-end">@detail.UnitPrice.ToString("N0") đ</td>
                                                 <td class="text-end fw-semibold">@detail.LineTotal.ToString("N0") đ</td>

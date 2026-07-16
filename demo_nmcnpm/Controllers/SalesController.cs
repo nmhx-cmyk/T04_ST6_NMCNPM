@@ -5,7 +5,7 @@ using demo_nmcnpm.Repositories;
 
 namespace demo_nmcnpm.Controllers
 {
-    public class SalesController : Controller
+    public class SalesController : BaseController
     {
         private readonly SalesRepository _repo = new SalesRepository();
 
@@ -27,9 +27,7 @@ namespace demo_nmcnpm.Controllers
 
             try
             {
-                var session = Session["UserSession"] as UserSession;
-                int userId = session != null ? session.UserId : 1;
-                int invoiceId = _repo.CreateInvoice(model, userId);
+                int invoiceId = _repo.CreateInvoice(model, CurrentUser.UserId);
                 TempData["Success"] = "Lập hóa đơn thành công.";
                 return RedirectToAction("Details", new { id = invoiceId });
             }

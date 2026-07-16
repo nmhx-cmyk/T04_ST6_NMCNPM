@@ -55,8 +55,9 @@
                             <div class="alert alert-danger shadow-sm font-weight-bold text-center">@ViewBag.Error</div>
                         }
 
-                        @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+                        @using (Html.BeginForm("Login", "Account", new { returnUrl = ViewBag.ReturnUrl }, FormMethod.Post, null))
                         {
+                            @Html.AntiForgeryToken()
                             <div class="form-group mb-3">
                                 <label class="font-weight-bold text-secondary">Tên đăng nhập</label>
                                 @Html.TextBoxFor(m => m.Username, new { @class = "form-control form-control-lg input-custom", placeholder = "Nhập tài khoản..." })

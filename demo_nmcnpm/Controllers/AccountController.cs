@@ -15,13 +15,17 @@ namespace demo_nmcnpm.Controllers
 
         // ==================== ĐĂNG NHẬP ====================
         [HttpGet]
-        public ActionResult Login()
+        public ActionResult Login(string returnUrl = null)
         {
+            if (Session["UserSession"] != null)
+                return RedirectToAction("Home", "InventoryDashboard");
+            ViewBag.ReturnUrl = returnUrl;
             return View();
         }
 
         [HttpPost]
-        public ActionResult Login(LoginViewModel model)
+        [ValidateAntiForgeryToken]
+        public ActionResult Login(LoginViewModel model, string returnUrl = null)
         {
             if (ModelState.IsValid)
             {
@@ -31,7 +35,8 @@ namespace demo_nmcnpm.Controllers
                     // Lưu thông tin người dùng vào Session
                     Session["UserSession"] = user;
 
-                    // Đăng nhập thành công thì chuyển hướng về trang tra cứu bảo hành (hoặc trang chủ)
+                    if (Url.IsLocalUrl(returnUrl))
+                        return Redirect(returnUrl);
                     return RedirectToAction("Home", "InventoryDashboard");
                 }
                 else
@@ -39,6 +44,7 @@ namespace demo_nmcnpm.Controllers
                     ViewBag.Error = "Tài khoản hoặc mật khẩu không chính xác!";
                 }
             }
+            ViewBag.ReturnUrl = returnUrl;
             return View(model);
         }
 
@@ -50,6 +56,7 @@ namespace demo_nmcnpm.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Register(RegisterViewModel model)
         {
             if (ModelState.IsValid)

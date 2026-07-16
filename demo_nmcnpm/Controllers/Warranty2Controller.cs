@@ -4,7 +4,7 @@ using demo_nmcnpm.Repositories;
 
 namespace demo_nmcnpm.Controllers
 {
-    public class Warranty2Controller : Controller
+    public class Warranty2Controller : BaseController
     {
         private readonly WarrantyRepository2 _repo = new WarrantyRepository2();
 
@@ -19,11 +19,23 @@ namespace demo_nmcnpm.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(CreateWarrantyViewModel model)
         {
+            model.SerialNumber = NormalizeSerial(model.SerialNumber);
+            model.CustomerPhone = model.CustomerPhone?.Trim();
+            ModelState.Remove("SerialNumber");
+            ModelState.Remove("CustomerPhone");
+            TryValidateModel(model);
+
             if (!ModelState.IsValid)
                 return View("~/Views/Warranty/Create.cshtml", model);
 
-            var session = Session["UserSession"] as UserSession;
-            model.UserId = session != null ? session.UserId : 1;
+            var validationError = _repo.ValidateWarrantyRequest(model.SerialNumber, model.CustomerPhone);
+            if (validationError != null)
+            {
+                ModelState.AddModelError("", validationError);
+                return View("~/Views/Warranty/Create.cshtml", model);
+            }
+
+            model.UserId = CurrentUser.UserId;
 
             bool ok = _repo.CreateWarrantyTicket(model);
             if (ok)
@@ -43,10 +55,19 @@ namespace demo_nmcnpm.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult UpdateStatus(int ticketId, string newStatus)
         {
+            var allowedStatuses = new[] { "Đang xử lý", "Đang sửa chữa", "Hoàn thành", "Đã trả máy", "Không sửa được" };
+            if (!System.Linq.Enumerable.Contains(allowedStatuses, newStatus))
+                return new HttpStatusCodeResult(400, "Trạng thái không hợp lệ.");
             _repo.UpdateWarrantyStatus(ticketId, newStatus);
             return RedirectToAction("List");
+        }
+
+        private static string NormalizeSerial(string serial)
+        {
+            return string.IsNullOrWhiteSpace(serial) ? null : serial.Trim().ToUpperInvariant();
         }
     }
 }

@@ -4,7 +4,7 @@ using demo_nmcnpm.Repositories;
 
 namespace demo_nmcnpm.Controllers
 {
-    public class PurchaseHistoryController : Controller
+    public class PurchaseHistoryController : BaseController
     {
         private readonly PurchaseHistoryRepository _repo = new PurchaseHistoryRepository();
 
@@ -14,6 +14,7 @@ namespace demo_nmcnpm.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Index(string customerPhone)
         {
             if (string.IsNullOrWhiteSpace(customerPhone))

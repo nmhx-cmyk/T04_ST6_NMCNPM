@@ -4,7 +4,7 @@ using demo_nmcnpm.Repositories;
 
 namespace demo_nmcnpm.Controllers
 {
-    public class ProductController : Controller
+    public class ProductController : BaseController
     {
         private readonly ProductRepository _repo = new ProductRepository();
 
@@ -23,6 +23,7 @@ namespace demo_nmcnpm.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Create(Product p)
         {
             if (ModelState.IsValid)
@@ -41,6 +42,7 @@ namespace demo_nmcnpm.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Edit(Product p)
         {
             if (ModelState.IsValid)

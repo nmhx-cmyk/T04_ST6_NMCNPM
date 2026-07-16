@@ -43,6 +43,7 @@
                 @using (Html.BeginForm("Edit", "Product", FormMethod.Post))
                 {
                     @Html.AntiForgeryToken()
+                    @Html.AntiForgeryToken()
                     @Html.HiddenFor(m => m.ProductId)
 
                     <div class="form-group mb-3">
