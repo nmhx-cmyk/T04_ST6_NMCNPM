@@ -12,6 +12,7 @@ namespace demo_nmcnpm.Models
 
         [Required(ErrorMessage = "Vui lòng nhập mã Serial")]
         [StringLength(50, ErrorMessage = "Mã Serial không được vượt quá 50 ký tự")]
+        [RegularExpression(@"^[A-Za-z0-9_-]+$", ErrorMessage = "Serial chỉ được chứa chữ, số, dấu gạch ngang và gạch dưới")]
         public string SerialNumber { get; set; }
 
         public string Status { get; set; }

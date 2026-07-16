@@ -1,10 +1,11 @@
 ﻿using System.Web.Mvc;
 using demo_nmcnpm.Models;
 using demo_nmcnpm.Repositories;
+using demo_nmcnpm.Controllers;
 
 namespace demo.Controllers
 {
-    public class InventoryController : Controller
+    public class InventoryController : BaseController
     {
         private readonly InventoryRepository _inventoryRepo;
         private readonly ProductRepository _productRepo; // Thêm biến kết nối bảng Sản phẩm
@@ -30,8 +31,13 @@ namespace demo.Controllers
 
         // POST: Khi người dùng bấm xác nhận nhập kho
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult AddSerial(ProductItem model)
         {
+            model.SerialNumber = NormalizeSerial(model.SerialNumber);
+            ModelState.Remove("SerialNumber");
+            TryValidateModel(model);
+
             if (!ModelState.IsValid)
             {
                 // Nếu bị lỗi (như để trống), phải load lại danh sách thả xuống
@@ -68,8 +74,10 @@ namespace demo.Controllers
 
         // POST: Xử lý khi nhân viên bấm "Xác nhận xuất kho"
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Export(string serialNumber)
         {
+            serialNumber = NormalizeSerial(serialNumber);
             if (string.IsNullOrEmpty(serialNumber))
             {
                 TempData["ErrorMessage"] = "Vui lòng nhập hoặc quét mã Serial!";
@@ -82,6 +90,10 @@ namespace demo.Controllers
             if (result == "NOT_FOUND")
             {
                 TempData["ErrorMessage"] = "Mã Serial không tồn tại trong hệ thống!";
+            }
+            else if (result == "SOLD")
+            {
+                TempData["ErrorMessage"] = "Serial này đã được bán, không thể xuất kho thủ công!";
             }
             else if (result == "ALREADY_EXPORTED")
             {
@@ -97,6 +109,11 @@ namespace demo.Controllers
             }
 
             return RedirectToAction("Export");
+        }
+
+        private static string NormalizeSerial(string serial)
+        {
+            return string.IsNullOrWhiteSpace(serial) ? null : serial.Trim().ToUpperInvariant();
         }
     }
 }

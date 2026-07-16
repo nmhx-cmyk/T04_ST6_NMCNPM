@@ -68,12 +68,17 @@ namespace demo_nmcnpm.Repositories
 
                 // Get details for all invoices
                 const string detailSql = @"
-                    SELECT d.invoice_id, p.product_name, p.category, d.quantity, d.unit_price
-                    FROM tblInvoiceDetail d
-                    JOIN tblProduct p ON d.product_id = p.product_id
-                    WHERE d.invoice_id IN (
+                    SELECT link.invoice_id, p.product_name, p.category,
+                           pi.serial_number, 1 AS quantity, d.unit_price
+                    FROM tblInvoiceProductItem link
+                    JOIN tblProductItem pi ON pi.product_item_id = link.product_item_id
+                    JOIN tblProduct p ON p.product_id = pi.product_id
+                    JOIN tblInvoiceDetail d ON d.invoice_id = link.invoice_id
+                                           AND d.product_id = pi.product_id
+                    WHERE link.invoice_id IN (
                         SELECT invoice_id FROM tblInvoice WHERE customer_phone = @phone
-                    )";
+                    )
+                    ORDER BY link.invoice_id DESC, p.product_name, pi.serial_number";
 
                 using (var cmd = new SqlCommand(detailSql, con))
                 {
@@ -89,6 +94,7 @@ namespace demo_nmcnpm.Repositories
                             {
                                 ProductName = reader["product_name"].ToString(),
                                 Category = reader["category"].ToString(),
+                                SerialNumber = reader["serial_number"].ToString(),
                                 Quantity = (int)reader["quantity"],
                                 UnitPrice = (decimal)reader["unit_price"]
                             });

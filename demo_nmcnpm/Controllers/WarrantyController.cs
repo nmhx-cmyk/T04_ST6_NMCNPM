@@ -14,6 +14,7 @@ namespace demo_nmcnpm.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Index(string searchedSerial)
         {
             if (string.IsNullOrWhiteSpace(searchedSerial))
@@ -22,7 +23,8 @@ namespace demo_nmcnpm.Controllers
                 return View(new WarrantyViewModel());
             }
 
-            var result = _repo.CheckWarranty(searchedSerial.Trim());
+            var normalizedSerial = searchedSerial.Trim().ToUpperInvariant();
+            var result = _repo.CheckWarranty(normalizedSerial);
             if (!result.IsFound)
                 ViewBag.Error = "Không tìm thấy serial '" + searchedSerial + "' trong hệ thống.";
 

@@ -50,6 +50,7 @@
                     <div class="card-body">
                         @using (Html.BeginForm("Index", "Warranty", FormMethod.Post))
                         {
+                            @Html.AntiForgeryToken()
                             <div class="input-group mb-3">
                                 <input type="text" name="searchedSerial" class="form-control form-control-lg"
                                        placeholder="Nhập số Serial (VD: CPU-13400F-001)"
@@ -74,7 +75,11 @@
                                         <tr><td class="fw-semibold" style="width:180px">Số Serial:</td><td>@Model.SerialNumber</td></tr>
                                         <tr><td class="fw-semibold">Sản phẩm:</td><td>@Model.ProductName</td></tr>
                                         <tr><td class="fw-semibold">Ngày nhập kho:</td><td>@Model.ImportDate.ToString("dd/MM/yyyy")</td></tr>
-                                        <tr><td class="fw-semibold">Hết hạn bảo hành:</td><td>@Model.ExpirationDate.ToString("dd/MM/yyyy")</td></tr>
+                                        <tr><td class="fw-semibold">Ngày bán:</td><td>@(Model.SaleDate.HasValue ? Model.SaleDate.Value.ToString("dd/MM/yyyy") : "Chưa có hóa đơn")</td></tr>
+                                        @if (Model.SaleDate.HasValue)
+                                        {
+                                            <tr><td class="fw-semibold">Hết hạn bảo hành:</td><td>@Model.ExpirationDate.ToString("dd/MM/yyyy")</td></tr>
+                                        }
                                         <tr><td class="fw-semibold">Trạng thái:</td>
                                             <td><span class="badge bg-@(Model.Status == "Còn bảo hành" ? "success" : "danger") fs-6">@Model.Status</span></td>
                                         </tr>

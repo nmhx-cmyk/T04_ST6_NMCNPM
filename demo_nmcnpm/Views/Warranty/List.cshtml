@@ -90,6 +90,7 @@
                                         <td>
                                             @using (Html.BeginForm("UpdateStatus", "Warranty2", FormMethod.Post, new { @class = "d-flex gap-1" }))
                                             {
+                                                @Html.AntiForgeryToken()
                                                 @Html.Hidden("ticketId", ticket.TicketId)
                                                 <select name="newStatus" class="form-select form-select-sm">
                                                     <option value="Đang xử lý" @(ticket.TicketStatus == "Đang xử lý" ? "selected" : "")>Đang xử lý</option>

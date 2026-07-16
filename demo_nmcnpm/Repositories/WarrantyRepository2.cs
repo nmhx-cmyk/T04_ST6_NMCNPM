@@ -22,13 +22,49 @@ namespace demo_nmcnpm.Repositories
             }
         }
 
+        public string ValidateWarrantyRequest(string serial, string phone)
+        {
+            using (var con = new SqlConnection(_conn))
+            {
+                con.Open();
+                const string sql = @"
+                    SELECT pi.status, i.customer_phone, i.created_at,
+                           CASE WHEN EXISTS (
+                               SELECT 1 FROM tblWarrantyTicket wt
+                               WHERE wt.serial_number = pi.serial_number
+                                 AND wt.status NOT IN (N'Hoàn thành', N'Đã trả máy', N'Trả máy')
+                           ) THEN 1 ELSE 0 END AS has_open_ticket
+                    FROM tblProductItem pi
+                    LEFT JOIN tblInvoiceProductItem link ON link.product_item_id = pi.product_item_id
+                    LEFT JOIN tblInvoice i ON i.invoice_id = link.invoice_id
+                    WHERE pi.serial_number = @serial";
+
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@serial", serial);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (!reader.Read()) return "Serial không tồn tại trong hệ thống.";
+                        if (reader["created_at"] == DBNull.Value)
+                            return "Serial chưa được bán hoặc không có hóa đơn bán hàng.";
+                        if (!string.Equals(reader["customer_phone"].ToString(), phone, StringComparison.OrdinalIgnoreCase))
+                            return "Số điện thoại không khớp với khách hàng trên hóa đơn.";
+                        if (((DateTime)reader["created_at"]).AddMonths(24) < DateTime.Now)
+                            return "Serial đã hết thời hạn bảo hành.";
+                        if (Convert.ToInt32(reader["has_open_ticket"]) == 1)
+                            return "Serial đang có một phiếu bảo hành chưa hoàn tất.";
+                    }
+                }
+            }
+
+            return null;
+        }
+
         public bool CreateWarrantyTicket(CreateWarrantyViewModel model)
         {
             using (var con = new SqlConnection(_conn))
             {
                 con.Open();
-                EnsureCustomerExists(con, model.CustomerPhone);
-
                 const string sql = @"
                     INSERT INTO tblWarrantyTicket
                         (serial_number, customer_phone, user_id, issue_description, status, receive_date)

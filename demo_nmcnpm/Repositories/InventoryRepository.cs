@@ -12,7 +12,7 @@ namespace demo_nmcnpm.Repositories
         public InventoryRepository()
         {
             // Lấy chuỗi kết nối từ file Web.config
-            _connectionString = ConfigurationManager.ConnectionStrings["AnPhatDB_final"].ConnectionString;
+            _connectionString = ConfigurationManager.ConnectionStrings["AnPhatDB_Final"].ConnectionString;
         }
 
         public bool CheckSerialExist(string serial)
@@ -67,6 +67,7 @@ namespace demo_nmcnpm.Repositories
                 }
 
                 // 2. Kiểm tra trạng thái: Nếu không phải InStock thì không cho xuất
+                if (currentStatus == "Sold") return "SOLD";
                 if (currentStatus != "InStock") return "ALREADY_EXPORTED";
 
                 // 3. Tiến hành cập nhật trạng thái thành Đã xuất kho (Exported)
